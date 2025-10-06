@@ -1,112 +1,72 @@
-[
-  {
-    "pregunta": "¿Qué se entiende por “percepción de la maternidad”?",
-    "opciones": [
-      "La cantidad de hijos que una mujer desea tener.",
-      "La forma en que las mujeres interpretan, valoran y significan la experiencia de ser madre.",
-      "Las responsabilidades económicas de las madres.",
-      "El instinto biológico de protección."
-    ],
-    "respuesta_correcta": 1,
-    "retroalimentacion": "La percepción implica una construcción subjetiva y social de lo que significa la maternidad."
-  },
-  {
-    "pregunta": "¿Qué factor influye más en la percepción de la maternidad según estudios psicológicos y socioculturales?",
-    "opciones": [
-      "El nivel educativo.",
-      "Las experiencias previas con figuras maternas.",
-      "La edad biológica.",
-      "La situación económica."
-    ],
-    "respuesta_correcta": 1,
-    "retroalimentacion": "Las experiencias personales con la figura materna modelan las creencias y actitudes hacia la maternidad."
-  },
-  {
-    "pregunta": "¿Cómo suelen percibir la maternidad las mujeres jóvenes (18-25 años)?",
-    "opciones": [
-      "Como un logro social inmediato.",
-      "Como una carga o limitante en su desarrollo personal.",
-      "Como una obligación biológica.",
-      "Como una experiencia espiritual universal."
-    ],
-    "respuesta_correcta": 1,
-    "retroalimentacion": "En ese rango de edad, muchas mujeres priorizan estudios o desarrollo personal, y ven la maternidad como algo que puede posponerse."
-  },
-  {
-    "pregunta": "¿Qué representa la maternidad para la mayoría de mujeres entre 26 y 35 años, según investigaciones sociales?",
-    "opciones": [
-      "Una imposición cultural.",
-      "Una decisión planificada y reflexiva.",
-      "Un deber moral.",
-      "Una etapa obligatoria de la vida."
-    ],
-    "respuesta_correcta": 1,
-    "retroalimentacion": "En este rango, muchas mujeres consideran la maternidad como una elección consciente, no una obligación."
-  },
-  {
-    "pregunta": "¿Qué papel juegan los medios de comunicación en la percepción de la maternidad?",
-    "opciones": [
-      "Ninguno, porque las ideas vienen solo de la familia.",
-      "Refuerzan estereotipos sobre el “ideal de madre perfecta”.",
-      "Promueven solo la maternidad adolescente.",
-      "Desalientan la maternidad en todos los contextos."
-    ],
-    "respuesta_correcta": 1,
-    "retroalimentacion": "Los medios suelen mostrar modelos idealizados de maternidad que influyen en cómo las mujeres se perciben a sí mismas."
-  },
-  {
-    "pregunta": "¿Cuál de los siguientes factores puede generar ambivalencia en la percepción de la maternidad?",
-    "opciones": [
-      "La presión social y los deseos personales en conflicto.",
-      "La falta de pareja estable únicamente.",
-      "El nivel de ingresos alto.",
-      "La edad exacta en la que se tiene el primer hijo."
-    ],
-    "respuesta_correcta": 0,
-    "retroalimentacion": "La ambivalencia surge cuando hay choque entre lo que la sociedad espera y lo que la mujer desea."
-  },
-  {
-    "pregunta": "Desde una perspectiva psicológica, la percepción de la maternidad se relaciona con:",
-    "opciones": [
-      "La autoimagen y el sentido de identidad.",
-      "Los gustos culinarios.",
-      "La genética exclusivamente.",
-      "La orientación política."
-    ],
-    "respuesta_correcta": 0,
-    "retroalimentacion": "La maternidad impacta directamente en cómo la mujer se percibe a sí misma y redefine su identidad."
-  },
-  {
-    "pregunta": "¿Qué variable sociocultural suele modificar la percepción de la maternidad moderna?",
-    "opciones": [
-      "El acceso a métodos anticonceptivos.",
-      "La religión como única guía.",
-      "La herencia biológica.",
-      "El nivel de testosterona."
-    ],
-    "respuesta_correcta": 0,
-    "retroalimentacion": "El acceso a anticonceptivos permite planificar y decidir cuándo ser madre, transformando la percepción de la maternidad."
-  },
-  {
-    "pregunta": "¿Cómo influye la independencia económica en la percepción de la maternidad?",
-    "opciones": [
-      "Permite que la maternidad se vea como una elección y no una obligación.",
-      "Provoca rechazo hacia la maternidad.",
-      "No tiene influencia alguna.",
-      "Obliga a postergar la maternidad."
-    ],
-    "respuesta_correcta": 0,
-    "retroalimentacion": "La autonomía económica brinda libertad para decidir si se desea o no ser madre."
-  },
-  {
-    "pregunta": "¿Qué enfoque teórico ayuda a entender cómo las mujeres construyen su percepción de la maternidad?",
-    "opciones": [
-      "El enfoque conductista.",
-      "El enfoque psicodinámico.",
-      "El enfoque socioconstruccionista.",
-      "El enfoque biológico."
-    ],
-    "respuesta_correcta": 2,
-    "retroalimentacion": "Este enfoque explica que las percepciones se construyen social y culturalmente a partir de las interacciones y discursos."
-  }
-]
+import streamlit as st
+import requests
+import json
+
+# URL del archivo JSON en GitHub (usa el enlace RAW)
+URL_JSON = "https://raw.githubusercontent.com/tu_usuario/tu_repositorio/main/preguntas.json"
+
+@st.cache_data
+def cargar_preguntas():
+    response = requests.get(URL_JSON)
+    return json.loads(response.text)
+
+# Carga de datos
+preguntas = cargar_preguntas()
+
+# Variables de sesión
+if "indice" not in st.session_state:
+    st.session_state.indice = 0
+if "puntaje" not in st.session_state:
+    st.session_state.puntaje = 0
+if "respuesta_dada" not in st.session_state:
+    st.session_state.respuesta_dada = False
+
+st.title("🧠 Cuestionario: Percepción de la maternidad (18 a 35 años)")
+
+# Verificar si hay preguntas restantes
+if st.session_state.indice < len(preguntas):
+    pregunta_actual = preguntas[st.session_state.indice]
+    st.subheader(f"Pregunta {st.session_state.indice + 1} de {len(preguntas)}")
+    st.write(pregunta_actual["pregunta"])
+
+    # Mostrar opciones
+    opcion = st.radio(
+        "Selecciona una opción:",
+        pregunta_actual["opciones"],
+        index=None,
+        key=f"pregunta_{st.session_state.indice}"
+    )
+
+    if st.button("Responder"):
+        if opcion is not None:
+            correcta = pregunta_actual["opciones"][pregunta_actual["respuesta_correcta"]]
+            if opcion == correcta:
+                st.success("✅ ¡Correcto!")
+                st.session_state.puntaje += 1
+            else:
+                st.error(f"❌ Incorrecto. La respuesta correcta es: {correcta}")
+            st.info(f"💡 {pregunta_actual['retroalimentacion']}")
+            st.session_state.respuesta_dada = True
+        else:
+            st.warning("Por favor selecciona una opción antes de continuar.")
+
+    # Botón para pasar a la siguiente
+    if st.session_state.respuesta_dada:
+        if st.button("Siguiente pregunta ➡️"):
+            st.session_state.indice += 1
+            st.session_state.respuesta_dada = False
+            st.rerun()
+
+else:
+    # Resultado final
+    st.success("🎉 ¡Has completado el cuestionario!")
+    total = len(preguntas)
+    st.metric("Puntaje final", f"{st.session_state.puntaje} / {total}")
+    porcentaje = (st.session_state.puntaje / total) * 100
+    st.write(f"Tu porcentaje de aciertos es: **{porcentaje:.2f}%**")
+
+    if st.button("Reiniciar 🌀"):
+        st.session_state.indice = 0
+        st.session_state.puntaje = 0
+        st.session_state.respuesta_dada = False
+        st.rerun()
