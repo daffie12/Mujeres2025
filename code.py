@@ -2,18 +2,36 @@ import streamlit as st
 import requests
 import json
 
-# URL del archivo JSON en GitHub (usa el enlace RAW)
+# 🔗 Coloca aquí el enlace RAW de tu archivo JSON en GitHub
+# Ejemplo: "https://raw.githubusercontent.com/DafneAlvarez/mujeres2025/main/preguntas.json"
 URL_JSON = "https://raw.githubusercontent.com/tu_usuario/tu_repositorio/main/preguntas.json"
 
+# ---------------------------------------------------------------
+# FUNCIÓN PARA CARGAR PREGUNTAS
+# ---------------------------------------------------------------
 @st.cache_data
 def cargar_preguntas():
-    response = requests.get(URL_JSON)
-    return json.loads(response.text)
+    try:
+        response = requests.get(URL_JSON)
+        response.raise_for_status()  # Verifica errores HTTP
+        texto = response.text.strip()
+        # Verifica que el texto sea JSON válido
+        preguntas = json.loads(texto)
+        if not isinstance(preguntas, list):
+            raise ValueError("El JSON no contiene una lista válida de preguntas.")
+        return preguntas
+    except Exception as e:
+        st.error(f"❌ Error al cargar preguntas desde GitHub: {e}")
+        st.stop()
 
-# Carga de datos
+# ---------------------------------------------------------------
+# CARGAR PREGUNTAS
+# ---------------------------------------------------------------
 preguntas = cargar_preguntas()
 
-# Variables de sesión
+# ---------------------------------------------------------------
+# CONFIGURAR VARIABLES DE SESIÓN
+# ---------------------------------------------------------------
 if "indice" not in st.session_state:
     st.session_state.indice = 0
 if "puntaje" not in st.session_state:
@@ -21,15 +39,19 @@ if "puntaje" not in st.session_state:
 if "respuesta_dada" not in st.session_state:
     st.session_state.respuesta_dada = False
 
+# ---------------------------------------------------------------
+# ENCABEZADO
+# ---------------------------------------------------------------
 st.title("🧠 Cuestionario: Percepción de la maternidad (18 a 35 años)")
 
-# Verificar si hay preguntas restantes
+# ---------------------------------------------------------------
+# MOSTRAR PREGUNTA ACTUAL
+# ---------------------------------------------------------------
 if st.session_state.indice < len(preguntas):
     pregunta_actual = preguntas[st.session_state.indice]
     st.subheader(f"Pregunta {st.session_state.indice + 1} de {len(preguntas)}")
     st.write(pregunta_actual["pregunta"])
 
-    # Mostrar opciones
     opcion = st.radio(
         "Selecciona una opción:",
         pregunta_actual["opciones"],
@@ -50,15 +72,16 @@ if st.session_state.indice < len(preguntas):
         else:
             st.warning("Por favor selecciona una opción antes de continuar.")
 
-    # Botón para pasar a la siguiente
     if st.session_state.respuesta_dada:
-        if st.button("Siguiente pregunta ➡️"):
+        if st.button("Siguiente ➡️"):
             st.session_state.indice += 1
             st.session_state.respuesta_dada = False
             st.rerun()
 
+# ---------------------------------------------------------------
+# RESULTADO FINAL
+# ---------------------------------------------------------------
 else:
-    # Resultado final
     st.success("🎉 ¡Has completado el cuestionario!")
     total = len(preguntas)
     st.metric("Puntaje final", f"{st.session_state.puntaje} / {total}")
