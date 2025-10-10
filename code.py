@@ -1,108 +1,87 @@
 import streamlit as st
+import pandas as pd
+import requests
 
-# ---------------------------------------------------------------
-# PREGUNTAS (ya incluidas en el código)
-# ---------------------------------------------------------------
-preguntas = [
-    {
-        "pregunta": "¿Qué se entiende por “percepción de la maternidad”?",
-        "opciones": [
-            "La cantidad de hijos que una mujer desea tener.",
-            "La forma en que las mujeres interpretan, valoran y significan la experiencia de ser madre.",
-            "Las responsabilidades económicas de las madres.",
-            "El instinto biológico de protección."
-        ],
-        "respuesta_correcta": 1,
-        "retroalimentacion": "La percepción implica una construcción subjetiva y social de lo que significa la maternidad."
-    },
-    {
-        "pregunta": "¿Qué factor influye más en la percepción de la maternidad según estudios psicológicos y socioculturales?",
-        "opciones": [
-            "El nivel educativo.",
-            "Las experiencias previas con figuras maternas.",
-            "La edad biológica.",
-            "La situación económica."
-        ],
-        "respuesta_correcta": 1,
-        "retroalimentacion": "Las experiencias personales con la figura materna modelan las creencias y actitudes hacia la maternidad."
-    },
-    {
-        "pregunta": "¿Cómo suelen percibir la maternidad las mujeres jóvenes (18-25 años)?",
-        "opciones": [
-            "Como un logro social inmediato.",
-            "Como una carga o limitante en su desarrollo personal.",
-            "Como una obligación biológica.",
-            "Como una experiencia espiritual universal."
-        ],
-        "respuesta_correcta": 1,
-        "retroalimentacion": "En ese rango de edad, muchas mujeres priorizan estudios o desarrollo personal, y ven la maternidad como algo que puede posponerse."
-    },
-    {
-        "pregunta": "¿Qué representa la maternidad para la mayoría de mujeres entre 26 y 35 años, según investigaciones sociales?",
-        "opciones": [
-            "Una imposición cultural.",
-            "Una decisión planificada y reflexiva.",
-            "Un deber moral.",
-            "Una etapa obligatoria de la vida."
-        ],
-        "respuesta_correcta": 1,
-        "retroalimentacion": "En este rango, muchas mujeres consideran la maternidad como una elección consciente, no una obligación."
-    },
-    {
-        "pregunta": "¿Qué papel juegan los medios de comunicación en la percepción de la maternidad?",
-        "opciones": [
-            "Ninguno, porque las ideas vienen solo de la familia.",
-            "Refuerzan estereotipos sobre el “ideal de madre perfecta”.",
-            "Promueven solo la maternidad adolescente.",
-            "Desalientan la maternidad en todos los contextos."
-        ],
-        "respuesta_correcta": 1,
-        "retroalimentacion": "Los medios suelen mostrar modelos idealizados de maternidad que influyen en cómo las mujeres se perciben a sí mismas."
-    },
-    {
-        "pregunta": "¿Cuál de los siguientes factores puede generar ambivalencia en la percepción de la maternidad?",
-        "opciones": [
-            "La presión social y los deseos personales en conflicto.",
-            "La falta de pareja estable únicamente.",
-            "El nivel de ingresos alto.",
-            "La edad exacta en la que se tiene el primer hijo."
-        ],
-        "respuesta_correcta": 0,
-        "retroalimentacion": "La ambivalencia surge cuando hay choque entre lo que la sociedad espera y lo que la mujer desea."
-    },
-    {
-        "pregunta": "Desde una perspectiva psicológica, la percepción de la maternidad se relaciona con:",
-        "opciones": [
-            "La autoimagen y el sentido de identidad.",
-            "Los gustos culinarios.",
-            "La genética exclusivamente.",
-            "La orientación política."
-        ],
-        "respuesta_correcta": 0,
-        "retroalimentacion": "La maternidad impacta directamente en cómo la mujer se percibe a sí misma y redefine su identidad."
-    },
-    {
-        "pregunta": "¿Qué variable sociocultural suele modificar la percepción de la maternidad moderna?",
-        "opciones": [
-            "El acceso a métodos anticonceptivos.",
-            "La religión como única guía.",
-            "La herencia biológica.",
-            "El nivel de testosterona."
-        ],
-        "respuesta_correcta": 0,
-        "retroalimentacion": "El acceso a anticonceptivos permite planificar y decidir cuándo ser madre, transformando la percepción de la maternidad."
-    },
-    {
-        "pregunta": "¿Cómo influye la independencia económica en la percepción de la maternidad?",
-        "opciones": [
-            "Permite que la maternidad se vea como una elección y no una obligación.",
-            "Provoca rechazo hacia la maternidad.",
-            "No tiene influencia alguna.",
-            "Obliga a postergar la maternidad."
-        ],
-        "respuesta_correcta": 0,
-        "retroalimentacion": "La autonomía económica brinda libertad para decidir si se desea o no ser madre."
-    },
-    {
-        "pregunta": "¿Qué enfoque teórico ayuda a entender cómo las mujeres construyen su percepción de la maternidad?",
-        "opciones":
+# --- CONFIGURACIÓN DE LA APP ---
+st.set_page_config(page_title="Percepción de la Maternidad", page_icon="👩‍👧", layout="centered")
+
+st.title("👩‍👧 Percepción de la Maternidad en Mujeres de 18 a 35 años")
+st.write("Responde cada pregunta. Solo podrás avanzar si respondes correctamente.")
+
+# --- CARGA DE DATOS DESDE GITHUB ---
+# Ejemplo de URL cruda de un archivo CSV o JSON en GitHub
+# (cambia la URL por la de tu archivo)
+github_url = "https://raw.githubusercontent.com/usuario/repositorio/main/preguntas_maternidad.csv"
+
+# Si tus datos están en CSV:
+@st.cache_data
+def load_data(url):
+    if url.endswith(".csv"):
+        return pd.read_csv(url)
+    elif url.endswith(".json"):
+        return pd.read_json(url)
+    else:
+        st.error("Formato de archivo no compatible. Usa CSV o JSON.")
+        return None
+
+data = load_data(github_url)
+
+if data is not None:
+    # Asegura que las columnas sean correctas
+    # Estructura esperada: "pregunta", "opcion_a", "opcion_b", "opcion_c", "opcion_d", "respuesta_correcta", "retroalimentacion"
+    required_cols = {"pregunta", "opcion_a", "opcion_b", "opcion_c", "opcion_d", "respuesta_correcta", "retroalimentacion"}
+    if not required_cols.issubset(data.columns):
+        st.error(f"El archivo debe tener las columnas: {required_cols}")
+    else:
+        # --- INICIALIZACIÓN DE VARIABLES DE ESTADO ---
+        if "indice" not in st.session_state:
+            st.session_state.indice = 0
+        if "puntuacion" not in st.session_state:
+            st.session_state.puntuacion = 0
+        if "respondido" not in st.session_state:
+            st.session_state.respondido = False
+
+        total_preguntas = len(data)
+        pregunta_actual = data.iloc[st.session_state.indice]
+
+        st.subheader(f"Pregunta {st.session_state.indice + 1} de {total_preguntas}")
+        st.write(pregunta_actual["pregunta"])
+
+        opciones = [
+            ("a", pregunta_actual["opcion_a"]),
+            ("b", pregunta_actual["opcion_b"]),
+            ("c", pregunta_actual["opcion_c"]),
+            ("d", pregunta_actual["opcion_d"])
+        ]
+
+        seleccion = st.radio("Selecciona tu respuesta:", opciones, format_func=lambda x: x[1], index=None)
+
+        if st.button("Responder"):
+            if seleccion:
+                st.session_state.respondido = True
+                if seleccion[0] == pregunta_actual["respuesta_correcta"]:
+                    st.success("✅ ¡Correcto!")
+                    st.info(pregunta_actual["retroalimentacion"])
+                    st.session_state.puntuacion += 1
+                else:
+                    st.error("❌ Incorrecto.")
+                    st.warning(f"La respuesta correcta era: **{pregunta_actual['respuesta_correcta'].upper()}** - {dict(opciones)[pregunta_actual['respuesta_correcta']]}")
+                    st.info(pregunta_actual["retroalimentacion"])
+            else:
+                st.warning("Por favor, selecciona una respuesta antes de continuar.")
+
+        if st.session_state.respondido:
+            if st.button("Siguiente pregunta ➡️"):
+                st.session_state.respondido = False
+                if st.session_state.indice < total_preguntas - 1:
+                    st.session_state.indice += 1
+                else:
+                    st.success("🎉 Has completado todas las preguntas.")
+                    st.balloons()
+                    st.write(f"Tu puntaje final es: **{st.session_state.puntuacion} / {total_preguntas}**")
+                    if st.button("🔄 Reiniciar"):
+                        st.session_state.indice = 0
+                        st.session_state.puntuacion = 0
+                        st.session_state.respondido = False
+else:
+    st.warning("No se pudieron cargar los datos desde GitHub. Verifica la URL o el formato del archivo.")
